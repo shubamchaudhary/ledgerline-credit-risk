@@ -73,10 +73,10 @@ The anomaly rule compares month 12 with each account’s own prior eleven months
 
 ## Host the reviewer dashboard
 
-Use a public Hugging Face Docker Space on CPU Basic. Upload the same committed source tree as the GitHub release, including this README and the Dockerfile. Set `GROQ_API_KEY` as a **Space secret**. The image builds the database from the supplied CSVs, runs the regression checks and serves FastAPI on port 7860. It needs no credentials at build time. The image includes the compiled React bundle.
+Open the deployment link, sign in to Render, enter the value of `GROQ_API_KEY` when prompted, and deploy. The repository's `render.yaml` selects a Free Docker web service on port 7860. The Dockerfile builds the portfolio from the five CSVs and runs the regression checks. When the service is Live, copy its public `onrender.com` URL. [Deploy Ledgerline to Render](https://render.com/deploy?repo=https://github.com/shubamchaudhary/ledgerline-credit-risk)
 
 Open the app URL in a signed-out browser. Ask which loan type has the highest default rate. With all filters cleared the expected result is **Mortgage, 353 of 1,432 accounts (24.65%)**. Ask a future-rate question to check a decline. Open a flagged account, inspect its payment record, record a decision, and verify its review status after refreshing. If the host uses ephemeral disk, review decisions survive page refreshes but reset when the container is replaced. For durable history, set `REVIEW_DB` to a writable database path on a persistent mount.
 
-To check the actual hosted Groq integration from a terminal, run `python tests/check_live.py https://YOUR-SPACE.hf.space`. The check compares the answer to the portfolio API, verifies its source and asks an unsupported forecast question.
+To check the hosted Groq integration, run `python tests/check_live.py https://YOUR-SERVICE.onrender.com` using the actual public URL. The check compares the answer to the portfolio API, verifies its source and asks an unsupported forecast question.
 
-Keep the app and Groq key available for the 14-day review period. Free CPU Spaces can sleep when idle and wake on a visit. [Docker Spaces deployment and secrets](https://huggingface.co/docs/hub/spaces-sdks-docker) · [Space lifecycle](https://huggingface.co/docs/hub/spaces-overview)
+Keep the app and Groq key available for the 14-day review period. The free service sleeps after 15 minutes of inactivity and can take about a minute to wake on a visit. Sleep resets local review decisions. The portfolio and model are built into the image and load on every start. [Render Free limits](https://render.com/docs/free)
