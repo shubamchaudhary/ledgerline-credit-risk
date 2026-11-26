@@ -4,6 +4,7 @@
 !app/**
 !data/
 !data/**
+data/serving/
 !src/
 !src/**
 !tests/

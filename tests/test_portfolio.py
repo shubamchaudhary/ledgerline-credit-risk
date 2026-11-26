@@ -1,4 +1,6 @@
 import os
+import io
+import json
 from contextlib import closing
 from pathlib import Path
 import tempfile
@@ -11,6 +13,32 @@ from src.assistant import answer
 
 
 class PortfolioChecks(unittest.TestCase):
+    def test_hosted_review_store(self):
+        from src import hosted_reviews
+
+        env = {
+            "UPSTASH_REDIS_REST_URL": "https://example.invalid",
+            "UPSTASH_REDIS_REST_TOKEN": "local-test-token",
+        }
+        with (
+            patch.dict(os.environ, env),
+            patch.object(hosted_reviews, "urlopen") as http,
+        ):
+            http.side_effect = [
+                io.BytesIO(b'{"result":1}'),
+                io.BytesIO(b'{"result":["ACC1","Confirmed"]}'),
+            ]
+            hosted_reviews.save("ACC1", "Confirmed")
+            self.assertEqual(hosted_reviews.decisions(), {"ACC1": "Confirmed"})
+            commands = [json.loads(call.args[0].data) for call in http.call_args_list]
+            self.assertEqual(
+                commands,
+                [
+                    ["HSET", hosted_reviews.HASH, "ACC1", "Confirmed"],
+                    ["HGETALL", hosted_reviews.HASH],
+                ],
+            )
+
     def setUp(self):
         self.db = a.connect()
         self.addCleanup(self.db.close)
@@ -133,8 +161,9 @@ class PortfolioChecks(unittest.TestCase):
                 )
 
     def test_reviews_persist_and_filter(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(
-            os.environ, {"REVIEW_DB": str(Path(tmp) / "reviews.sqlite")}
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.dict(os.environ, {"REVIEW_DB": str(Path(tmp) / "reviews.sqlite")}),
         ):
             first = flags(offset=0)["rows"][0]
             self.assertGreaterEqual(first["latest_dpd"], 30)

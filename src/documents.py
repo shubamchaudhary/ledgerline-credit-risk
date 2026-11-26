@@ -99,7 +99,7 @@ def generate():
         (
             303,
             "Anomaly review",
-            "SQL compares month-12 delinquency with the prior 11-month average. React shows flagged accounts and the evidence. The analyst confirms or dismisses each flag; SQLite persists the decision separately from rebuilds.",
+            "SQL compares month-12 delinquency with the prior 11-month average. React shows each flag and its evidence. An analyst confirms or dismisses it. Upstash Redis stores decisions on Vercel; local runs use SQLite.",
         ),
     ]:
         c.setFillColor(HexColor("#f6f7f2"))

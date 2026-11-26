@@ -15,9 +15,7 @@ from sklearn.model_selection import GroupShuffleSplit
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
-ROOT = Path(__file__).resolve().parents[1]
-STATE = ROOT / ".local"
-DATABASE = STATE / "portfolio.sqlite"
+from src.paths import DATABASE, ROOT, STATE
 TABLES = (
     "customers",
     "loan_accounts",

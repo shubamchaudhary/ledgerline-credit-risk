@@ -71,7 +71,17 @@ AUC measures ranking across defaulted and performing accounts. KS is the maximum
 
 The anomaly rule compares month 12 with each account’s own prior eleven months. Flag at least 30 days late and an increase of at least 20 days. Display both inputs and the increase. Confirm or dismiss saves an idempotent account-level decision. An updated decision replaces the previous status. A production bank would need authenticated reviewers, an audit log, concurrency/version policy, persistent storage and governed access to a vetted model endpoint.
 
-## Host the reviewer dashboard
+## Host the reviewer dashboard on Vercel
+
+Import this repository into Vercel with the project root set to the repository root and the **FastAPI** preset. Use Hobby for a personal, non-commercial demo. Set `GROQ_API_KEY` in the Production environment. The server reads a prepared 35 MB SQLite snapshot containing portfolio data, predictions and explanations. The Python 3.12 production environment uses the serving dependencies in `pyproject.toml`; the local data build and tests use the pins in `requirements.txt`.
+
+Connect a free Upstash Redis database for review decisions. Use the database's HTTPS REST endpoint and read/write token as Production environment variables `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. The default Vercel Marketplace names `KV_REST_API_URL` and `KV_REST_API_TOKEN` also work. Deploy again after changing environment variables. Confirm or dismiss writes one Redis hash field per account and survives function restarts. [Vercel FastAPI hosting](https://vercel.com/docs/frameworks/backend/fastapi) · [Upstash Redis on Vercel](https://vercel.com/marketplace/upstash)
+
+Open the production URL in a signed-out browser. Run `python tests/check_live.py https://YOUR-PROJECT.vercel.app`. Then confirm a flag, refresh the dashboard, and check the Confirmed queue. Keep the deployment, its Groq key and Redis available for 14 days after submission.
+
+The committed `data/serving/portfolio.db` is a read-only copy of the generated analytical database. When raw data or the model changes, run `python -m src.build`, then copy `.local/portfolio.sqlite` to `data/serving/portfolio.db` before committing. Local review decisions are kept in a different file.
+
+## Alternative Docker deployment on Render
 
 Open the deployment link, sign in to Render, enter the value of `GROQ_API_KEY` when prompted, and deploy. The repository's `render.yaml` selects a Free Docker web service on port 7860. The Dockerfile builds the portfolio from the five CSVs and runs the regression checks. When the service is Live, copy its public `onrender.com` URL. [Deploy Ledgerline to Render](https://render.com/deploy?repo=https://github.com/shubamchaudhary/ledgerline-credit-risk)
 

@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "buildCommand": "python -c \"from pathlib import Path; assert Path('data/serving/portfolio.db').is_file(), 'Missing portfolio snapshot'\""
+}

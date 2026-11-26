@@ -5,4 +5,5 @@ __pycache__/
 .streamlit/secrets.toml
 .local/
 node_modules/
+.vercel/
 *.sqlite*

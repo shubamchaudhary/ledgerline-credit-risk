@@ -1,0 +1,11 @@
+.git/
+.local/
+.streamlit/
+.venv/
+.env*
+node_modules/
+requirements.txt
+**/__pycache__/
+data/raw/
+tests/
+docs/

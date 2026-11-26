@@ -6,7 +6,7 @@ import tomllib
 from urllib import request, error
 
 from src.analytics import DIMENSIONS, METRICS, LABELS, options, clause, records, amount
-from src.build import ROOT
+from src.paths import ROOT
 
 MODEL = "openai/gpt-oss-20b"
 DECLINE = "This question goes beyond the available portfolio measures. Ask about exposure, defaults, accounts or customers by a dashboard segment."

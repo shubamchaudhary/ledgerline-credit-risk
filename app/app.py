@@ -14,7 +14,8 @@ from pydantic import BaseModel, Field
 
 from src import analytics as a
 from src import assistant
-from src.build import ROOT, STATE, DATABASE
+from src.paths import ROOT, STATE
+from src import hosted_reviews
 
 app = FastAPI(title="Ledgerline | Portfolio monitor")
 STATIC = ROOT / "app/static"
@@ -116,8 +117,11 @@ def flags(
             + " ORDER BY change_dpd DESC,account_id",
             args,
         )
-    with closing(review_db()) as db:
-        decisions = dict(db.execute("SELECT account_id,decision FROM reviews"))
+    if os.getenv("VERCEL") == "1":
+        decisions = hosted_reviews.decisions()
+    else:
+        with closing(review_db()) as db:
+            decisions = dict(db.execute("SELECT account_id,decision FROM reviews"))
     for item in items:
         item["decision"] = decisions.get(item["account_id"], "Pending")
     items = [r for r in items if status == "All" or r["decision"] == status]
@@ -135,12 +139,15 @@ def decide(account_id: str, body: Decision):
             "SELECT 1 FROM flags WHERE account_id=?", (account_id,)
         ).fetchone():
             raise HTTPException(404, "Unknown flag")
-    with closing(review_db()) as db, db:
-        db.execute(
-            """INSERT INTO reviews (account_id,decision) VALUES (?,?)
+    if os.getenv("VERCEL") == "1":
+        hosted_reviews.save(account_id, body.decision)
+    else:
+        with closing(review_db()) as db, db:
+            db.execute(
+                """INSERT INTO reviews (account_id,decision) VALUES (?,?)
            ON CONFLICT(account_id) DO UPDATE SET decision=excluded.decision,updated_at=CURRENT_TIMESTAMP""",
-            (account_id, body.decision),
-        )
+                (account_id, body.decision),
+            )
     return {"decision": body.decision}
 
 

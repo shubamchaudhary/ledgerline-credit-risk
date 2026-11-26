@@ -4,7 +4,7 @@ from contextlib import closing
 import json
 import sqlite3
 
-from src.build import DATABASE
+from src.paths import portfolio_path
 
 DIMENSIONS = {
     "loan_type": "Loan type",
@@ -31,7 +31,7 @@ LABELS = {
 
 
 def connect():
-    db = sqlite3.connect(f"{DATABASE.as_uri()}?mode=ro", uri=True)
+    db = sqlite3.connect(f"{portfolio_path().as_uri()}?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
     return db
 

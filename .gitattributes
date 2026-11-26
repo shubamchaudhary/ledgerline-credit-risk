@@ -1,3 +1,4 @@
 * text=auto
 data/raw/*.csv -text
 *.pdf binary
+*.db binary
