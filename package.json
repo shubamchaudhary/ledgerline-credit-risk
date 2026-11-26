@@ -1,0 +1,14 @@
+{
+  "name": "portfolio-monitor",
+  "private": true,
+  "scripts": {
+    "build": "esbuild app/ui/main.jsx --bundle --minify --legal-comments=eof --define:process.env.NODE_ENV=\\\"production\\\" --outfile=app/static/dashboard.js"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
